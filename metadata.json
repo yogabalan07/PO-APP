@@ -1,0 +1,6 @@
+{
+  "name": "Grocery POS",
+  "description": "Comprehensive Grocery Shop POS with instant billing, barcode scanning, inventory tracking, GST calculation, sales analytics, multi-user role management, supplier orders, and AI smart reordering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
