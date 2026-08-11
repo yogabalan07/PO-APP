@@ -103,3 +103,16 @@ data class AuditLogEntity(
     val action: String,
     val details: String
 )
+
+@Entity(tableName = "inventory_logs")
+data class InventoryLogEntity(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val productId: Int,
+    val productName: String,
+    val barcode: String,
+    val changeType: String, // "RESTOCK", "SALE_DEDUCT", "ADJUSTMENT", "RETURN"
+    val quantityChange: Double,
+    val resultingStock: Double,
+    val note: String = "",
+    val timestamp: Long = System.currentTimeMillis()
+)

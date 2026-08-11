@@ -7,6 +7,7 @@ import com.example.data.local.AppDatabase
 import com.example.data.local.AuditLogEntity
 import com.example.data.local.BillEntity
 import com.example.data.local.CustomerEntity
+import com.example.data.local.InventoryLogEntity
 import com.example.data.local.ProductEntity
 import com.example.data.local.PurchaseOrderEntity
 import com.example.data.local.SupplierEntity
@@ -155,6 +156,9 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val customers: StateFlow<List<CustomerEntity>> = repository.allCustomers
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val inventoryLogs: StateFlow<List<InventoryLogEntity>> = repository.inventoryLogs
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val auditLogs: StateFlow<List<AuditLogEntity>> = repository.auditLogs

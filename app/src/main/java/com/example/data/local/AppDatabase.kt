@@ -17,9 +17,10 @@ import kotlinx.coroutines.launch
         SupplierEntity::class,
         PurchaseOrderEntity::class,
         CustomerEntity::class,
-        AuditLogEntity::class
+        AuditLogEntity::class,
+        InventoryLogEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -29,6 +30,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun purchaseOrderDao(): PurchaseOrderDao
     abstract fun customerDao(): CustomerDao
     abstract fun auditLogDao(): AuditLogDao
+    abstract fun inventoryLogDao(): InventoryLogDao
 
     companion object {
         @Volatile
@@ -41,6 +43,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "grocery_pos_database"
                 )
+                    .fallbackToDestructiveMigration()
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
                             super.onCreate(db)

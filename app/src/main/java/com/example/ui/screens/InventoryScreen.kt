@@ -56,6 +56,7 @@ import com.example.data.local.ProductEntity
 import com.example.ui.components.ProductEditDialog
 import com.example.ui.theme.EmeraldContainer
 import com.example.ui.theme.EmeraldPrimary
+import com.example.ui.theme.HighDensityPrimary
 import com.example.ui.theme.LowStockAlert
 import com.example.ui.viewmodel.PosViewModel
 
@@ -87,80 +88,181 @@ fun InventoryScreen(
             ) {
                 Column {
                     Text("Inventory & Stock Control", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text("${filteredProducts.size} Products listed in stock", style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+                    Text("${filteredProducts.size} Products listed • Real-time Room DB sync", style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
                 }
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Low Stock Alert Banner
-            if (lowStockProducts.isNotEmpty()) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = LowStockAlert.copy(alpha = 0.1f)),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.Warning, contentDescription = null, tint = LowStockAlert)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Column {
-                            Text("Low Stock Warning (${lowStockProducts.size} Items)", fontWeight = FontWeight.Bold, color = LowStockAlert, fontSize = 13.sp)
-                            Text(lowStockProducts.joinToString { "${it.name} (${it.currentStock} left)" }, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-
-            // Search Bar
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { viewModel.updateSearchQuery(it) },
-                placeholder = { Text("Search product name, barcode, category...") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Category Chips
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            // Tab Selector: Products vs Stock Movements Log
+            var selectedTab by remember { mutableStateOf(0) }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color(0xFFF1F5F9), shape = RoundedCornerShape(10.dp))
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                items(categoriesList) { cat ->
-                    FilterChip(
-                        selected = selectedCategory == cat,
-                        onClick = { viewModel.selectCategory(cat) },
-                        label = { Text(cat, fontSize = 12.sp) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = EmeraldPrimary,
-                            selectedLabelColor = Color.White
+                Surface(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (selectedTab == 0) HighDensityPrimary else Color.Transparent
+                ) {
+                    Box(modifier = Modifier.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                        Text(
+                            "Products & Stock (${filteredProducts.size})",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (selectedTab == 0) Color.White else Color.DarkGray
                         )
-                    )
+                    }
+                }
+
+                Surface(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (selectedTab == 1) HighDensityPrimary else Color.Transparent
+                ) {
+                    Box(modifier = Modifier.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                        Text(
+                            "Stock History Logs",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (selectedTab == 1) Color.White else Color.DarkGray
+                        )
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Product List
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                items(filteredProducts) { product ->
-                    InventoryItemCard(
-                        product = product,
-                        onEdit = {
-                            productToEdit = product
-                            showProductDialog = true
-                        },
-                        onDelete = { viewModel.deleteProduct(product) },
-                        onPrintBarcode = { productForBarcodeLabel = product }
-                    )
+            if (selectedTab == 0) {
+                // Low Stock Alert Banner
+                if (lowStockProducts.isNotEmpty()) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = LowStockAlert.copy(alpha = 0.1f)),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Warning, contentDescription = null, tint = LowStockAlert)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column {
+                                Text("Low Stock Warning (${lowStockProducts.size} Items)", fontWeight = FontWeight.Bold, color = LowStockAlert, fontSize = 13.sp)
+                                Text(lowStockProducts.joinToString { "${it.name} (${it.currentStock} left)" }, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+
+                // Search Bar
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { viewModel.updateSearchQuery(it) },
+                    placeholder = { Text("Search product name, barcode, category...") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Category Chips
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(categoriesList) { cat ->
+                        FilterChip(
+                            selected = selectedCategory == cat,
+                            onClick = { viewModel.selectCategory(cat) },
+                            label = { Text(cat, fontSize = 12.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = EmeraldPrimary,
+                                selectedLabelColor = Color.White
+                            )
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Product List
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(filteredProducts) { product ->
+                        InventoryItemCard(
+                            product = product,
+                            onEdit = {
+                                productToEdit = product
+                                showProductDialog = true
+                            },
+                            onDelete = { viewModel.deleteProduct(product) },
+                            onPrintBarcode = { productForBarcodeLabel = product }
+                        )
+                    }
+                }
+            } else {
+                // Stock Movements History Tab
+                val inventoryLogs by viewModel.inventoryLogs.collectAsState()
+                if (inventoryLogs.isEmpty()) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("No stock movement logs recorded yet.", color = Color.Gray, fontSize = 14.sp)
+                    }
+                } else {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        items(inventoryLogs) { log ->
+                            ElevatedCard(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(12.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(log.productName, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        Text("${log.changeType} • ${log.note}", fontSize = 11.sp, color = Color.Gray)
+                                        Text(
+                                            java.text.SimpleDateFormat("dd MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(log.timestamp)),
+                                            fontSize = 10.sp,
+                                            color = Color.LightGray
+                                        )
+                                    }
+
+                                    Column(horizontalAlignment = Alignment.End) {
+                                        val isPositive = log.quantityChange > 0
+                                        Text(
+                                            text = if (isPositive) "+${log.quantityChange}" else "${log.quantityChange}",
+                                            fontWeight = FontWeight.ExtraBold,
+                                            fontSize = 14.sp,
+                                            color = if (isPositive) EmeraldPrimary else LowStockAlert
+                                        )
+                                        Text(
+                                            text = "Stock: ${log.resultingStock}",
+                                            fontSize = 10.sp,
+                                            color = Color.Gray
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

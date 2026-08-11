@@ -5,6 +5,7 @@ import com.example.data.local.AuditLogEntity
 import com.example.data.local.BillEntity
 import com.example.data.local.BillItemEntity
 import com.example.data.local.CustomerEntity
+import com.example.data.local.InventoryLogEntity
 import com.example.data.local.ProductEntity
 import com.example.data.local.PurchaseOrderEntity
 import com.example.data.local.SupplierEntity
@@ -21,6 +22,7 @@ class PosRepository(private val db: AppDatabase) {
     val allPurchaseOrders: Flow<List<PurchaseOrderEntity>> = db.purchaseOrderDao().getAllPurchaseOrders()
     val allCustomers: Flow<List<CustomerEntity>> = db.customerDao().getAllCustomers()
     val auditLogs: Flow<List<AuditLogEntity>> = db.auditLogDao().getAllLogs()
+    val inventoryLogs: Flow<List<InventoryLogEntity>> = db.inventoryLogDao().getAllInventoryLogs()
 
     fun searchProducts(query: String): Flow<List<ProductEntity>> {
         return db.productDao().searchProducts(query)
@@ -92,6 +94,20 @@ class PosRepository(private val db: AppDatabase) {
         val billItems = items.map { (product, qty) ->
             // Deduct stock from room database
             db.productDao().updateStock(product.id, -qty)
+
+            // Log inventory level movement transaction
+            val newStock = (product.currentStock - qty).coerceAtLeast(0.0)
+            db.inventoryLogDao().insertLog(
+                InventoryLogEntity(
+                    productId = product.id,
+                    productName = product.name,
+                    barcode = product.barcode,
+                    changeType = "SALE_DEDUCT",
+                    quantityChange = -qty,
+                    resultingStock = newStock,
+                    note = "Deducted via Invoice $invoiceNo"
+                )
+            )
 
             val itemTotal = (product.price * qty)
             itemsSummaryList.add("{\"name\":\"${product.name}\",\"qty\":$qty,\"price\":${product.price}}")

@@ -118,3 +118,15 @@ interface AuditLogDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertLog(log: AuditLogEntity)
 }
+
+@Dao
+interface InventoryLogDao {
+    @Query("SELECT * FROM inventory_logs ORDER BY timestamp DESC")
+    fun getAllInventoryLogs(): Flow<List<InventoryLogEntity>>
+
+    @Query("SELECT * FROM inventory_logs WHERE productId = :productId ORDER BY timestamp DESC")
+    fun getLogsForProduct(productId: Int): Flow<List<InventoryLogEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertLog(log: InventoryLogEntity)
+}
